@@ -12,7 +12,7 @@ namespace Soup.Editor.Views.Inspector
     [Serializable]
     public class InspectorState
     {
-        public float InspectorSize = 400; // Default value
+        public float InspectorSize = 300; // Default value
     }
     
     public class InspectorView : VisualElement
