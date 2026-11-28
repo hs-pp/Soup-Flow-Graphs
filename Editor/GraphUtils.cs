@@ -11,11 +11,14 @@ namespace Soup.Editor
 {
     public static class MouseUtils
     {
-        public static bool IsNone(this EventModifiers modifiers) => modifiers == EventModifiers.None;
+        private const EventModifiers HELD_MODIFIERS = EventModifiers.Shift | EventModifiers.Control | EventModifiers.Alt | EventModifiers.Command;
+        private static EventModifiers Held(EventModifiers modifiers) => modifiers & HELD_MODIFIERS;
+    
+        public static bool IsNone(this EventModifiers modifiers) => Held(modifiers) == EventModifiers.None;
         public static bool IsShift(this EventModifiers modifiers) => (modifiers & EventModifiers.Shift) != 0;
         public static bool IsActionKey(this EventModifiers modifiers) => PlatformUtils.IsMac ? (modifiers & EventModifiers.Command) != 0 : (modifiers & EventModifiers.Control) != 0;
-        public static bool IsExclusiveShift(this EventModifiers modifiers) => modifiers == EventModifiers.Shift;
-        public static bool IsExclusiveActionKey(this EventModifiers modifiers) => PlatformUtils.IsMac ? modifiers == EventModifiers.Command : modifiers == EventModifiers.Control;
+        public static bool IsExclusiveShift(this EventModifiers modifiers) => Held(modifiers) == EventModifiers.Shift;
+        public static bool IsExclusiveActionKey(this EventModifiers modifiers) => Held(modifiers) == (PlatformUtils.IsMac ? EventModifiers.Command : EventModifiers.Control);
     }
 
     public static class PlatformUtils
