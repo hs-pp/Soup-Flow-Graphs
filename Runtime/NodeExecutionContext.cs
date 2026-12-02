@@ -17,10 +17,10 @@ namespace Soup.Runtime
         public AGraphProperties GraphProperties { get; }
         public Blackboard Blackboard { get; }
 
-        internal NodeExecutionContext(ANode node, AGraphProperties graphProperties, Blackboard blackboard, Action<NodeExecutionContext, OutportEdge> requestTransition, Action<NodeExecutionContext, OutportEdge> pushEdgeToReturnStack)
+        internal NodeExecutionContext(ANode node, NodeRuntimeState runtimeState, AGraphProperties graphProperties, Blackboard blackboard, Action<NodeExecutionContext, OutportEdge> requestTransition, Action<NodeExecutionContext, OutportEdge> pushEdgeToReturnStack)
         {
             Node = node;
-            RuntimeState = node.CreateRuntimeState() ?? new EmptyNodeRuntimeState();
+            RuntimeState = runtimeState ?? new EmptyNodeRuntimeState();
             GraphProperties = graphProperties;
             Blackboard = blackboard;
             m_requestTransition = requestTransition;

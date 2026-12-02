@@ -72,6 +72,32 @@ namespace Soup.Runtime
             EndOperation();
         }
 
+        /// <summary>
+        /// Starts the graph partway at node, which resumes with runtimeState through OnNodeResume.
+        /// Use this to restore a run, for example after loading. The return stack starts empty.
+        /// </summary>
+        public void StartGraphAt(ANode node, NodeRuntimeState runtimeState)
+        {
+            if (m_state != RunState.NotStarted)
+            {
+                Debug.LogError("A GraphRunner runs once. Create a new one to run again.");
+                return;
+            }
+
+            if (node == null || runtimeState == null)
+            {
+                Debug.LogError("GraphRunner could not start partway because the node or its runtime state is null.");
+                m_state = RunState.Stopped;
+                return;
+            }
+
+            BeginOperation();
+            m_state = RunState.Running;
+            OnGraphStart?.Invoke();
+            ActivateNode(node, runtimeState);
+            EndOperation();
+        }
+
         public void UpdateGraph()
         {
             if (m_state != RunState.Running || m_operationRunning)
@@ -192,15 +218,26 @@ namespace Soup.Runtime
             return node;
         }
 
-        private void ActivateNode(ANode node)
+        /// <summary>
+        /// A null resumeState enters the node fresh. Otherwise the node resumes with that state.
+        /// </summary>
+        private void ActivateNode(ANode node, NodeRuntimeState resumeState = null)
         {
             ActiveNode = node;
             OnActiveNodeChanged?.Invoke(ActiveNode);
             try
             {
                 // We create a new context for every node we enter.
-                m_activeContext = new NodeExecutionContext(node, GraphProperties, Blackboard, RequestTransition, PushEdgeToReturnStack);
-                node.OnNodeEnter(m_activeContext);
+                NodeRuntimeState runtimeState = resumeState ?? node.CreateRuntimeState();
+                m_activeContext = new NodeExecutionContext(node, runtimeState, GraphProperties, Blackboard, RequestTransition, PushEdgeToReturnStack);
+                if (resumeState != null)
+                {
+                    node.OnNodeResume(m_activeContext);
+                }
+                else
+                {
+                    node.OnNodeEnter(m_activeContext);
+                }
             }
             catch (Exception exception)
             {

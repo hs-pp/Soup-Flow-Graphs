@@ -29,7 +29,13 @@ namespace Soup.Runtime
         /// Called once when the Soup Flow Graph first enters this node. Usually reserved for any setup.
         /// </summary>
         public virtual void OnNodeEnter(NodeExecutionContext context) { }
-        
+
+        /// <summary>
+        /// Called instead of OnNodeEnter when GraphRunner.StartGraphAt starts the graph partway at this node.
+        /// The caller prepared the runtime state, so the node continues from it instead of setting up.
+        /// </summary>
+        public virtual void OnNodeResume(NodeExecutionContext context) { }
+
         /// <summary>
         /// Called once per tick as long as this is the node that is currently active. Once the node exits this function no longer gets called.
         /// This never gets called on the same tick as OnNodeEnter.
